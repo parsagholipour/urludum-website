@@ -1,4 +1,4 @@
 # Written by the Deploy workflow; Argo CD deploys it (ypm-platform).
 image:
-  tag: "99def36d33471e96032b6d837600f8acc2765d2f"
-  digest: "sha256:fd372264faacf7d85abc85588f6c817137d4c8882aef4f9ef7399b972e82b922"
+  tag: "4760e1eb690354d870f1d29c0e40ea95934304e4"
+  digest: "sha256:07a4794843028b3234b97f7edca721486d771a049da268497616e972550cb64f"
