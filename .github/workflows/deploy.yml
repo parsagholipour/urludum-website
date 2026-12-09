@@ -1,0 +1,108 @@
+# Builds the site image on an AWS CodeBuild-hosted runner (arm64) and releases it
+# to the k3s cluster through this repo's release branch; Argo CD deploys it
+# (ypm-platform: apps/urludum-website). The runner's IAM role provides AWS
+# access; no credentials are stored in GitHub.
+name: Deploy
+
+on:
+  push:
+    branches: [master]
+    paths-ignore:
+      - "**/*.md"
+  workflow_dispatch:
+
+permissions:
+  contents: write   # push the release branch
+  statuses: read    # read Argo CD's verdict
+
+concurrency:
+  group: deploy-urludum-website
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: codebuild-ypm-prod-urludum_website-${{ github.run_id }}-${{ github.run_attempt }}
+    timeout-minutes: 30
+    env:
+      AWS_REGION: us-east-1
+      ECR_REPOSITORY: ypm/urludum-website
+      ARGOCD_APP: urludum-website   # Argo CD application; status context argocd/<app>
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build and push image
+        run: |
+          set -euo pipefail
+          account=$(aws sts get-caller-identity --query Account --output text)
+          registry="$account.dkr.ecr.$AWS_REGION.amazonaws.com"
+          image="$registry/$ECR_REPOSITORY:$GITHUB_SHA"
+          if aws ecr describe-images --repository-name "$ECR_REPOSITORY" --image-ids imageTag="$GITHUB_SHA" >/dev/null 2>&1; then
+            echo "$image already exists; skipping build"
+            exit 0
+          fi
+          aws ecr get-login-password | docker login --username AWS --password-stdin "$registry"
+          docker build --pull --platform linux/arm64 -t "$image" .
+          docker push "$image"
+
+      - name: Release to k3s
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          digest=$(aws ecr describe-images --repository-name "$ECR_REPOSITORY" --image-ids imageTag="$GITHUB_SHA" \
+            --query 'imageDetails[0].imageDigest' --output text)
+          git init -q release && cd release
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          git config "http.$GITHUB_SERVER_URL/.extraheader" \
+            "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          # depth 2: a revert needs the previous release. The first release starts the branch.
+          if git fetch -q --depth 2 origin release; then
+            git switch -q -c release FETCH_HEAD
+          else
+            git switch -q --orphan release
+          fi
+          printf '# Written by the Deploy workflow; Argo CD deploys it (ypm-platform).\nimage:\n  tag: "%s"\n  digest: "%s"\n' \
+            "$GITHUB_SHA" "$digest" >image.yaml
+          git add image.yaml
+          if git diff --cached --quiet HEAD 2>/dev/null; then
+            echo "already released"
+          else
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -qm "release: ${GITHUB_SHA::7}"
+            git push -q origin HEAD:release
+          fi
+          echo "sha=$(git rev-parse HEAD)" >>"$GITHUB_OUTPUT"
+
+      - name: Wait for Argo CD
+        working-directory: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_SHA: ${{ steps.release.outputs.sha }}
+        run: |
+          set -euo pipefail
+          context="argocd/$ARGOCD_APP"
+          state=pending
+          # Argo CD polls Git every minute; a release that never becomes healthy
+          # is marked failed at the Deployment's 10-minute progress deadline.
+          for _ in $(seq 1 120); do
+            state=$(curl -fsS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+              "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/commits/$RELEASE_SHA/statuses?per_page=100" |
+              jq -r --arg c "$context" 'map(select(.context == $c)) | first | .state // "pending"')
+            case "$state" in
+              success) echo "$context: deployed and healthy"; exit 0 ;;
+              failure | error) break ;;
+            esac
+            sleep 10
+          done
+          if [[ $state == pending ]]; then
+            echo "::error::No verdict from Argo CD in 20 minutes; the release was NOT reverted. Check the $ARGOCD_APP app in Argo CD."
+            exit 1
+          fi
+          echo "::error::Argo CD reports $state for $context; reverting to the previous release."
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            revert --no-edit HEAD
+          git push -q origin HEAD:release
+          exit 1
