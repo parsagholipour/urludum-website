@@ -1,11 +1,12 @@
 # urludum.com
 
-The corporate website of Urludum Corp: a static single page plus the Terms &
-Conditions, served by Caddy from a small container in the YPM k3s cluster.
+The corporate website of Urludum Corp: four static pages (home, About, Contact,
+Terms & Conditions), served by Caddy from a small container in the YPM k3s cluster.
 
 ```
 site/                      web root
   index.html               the homepage (brands, approach, about, contact)
+  about/, contact/         About Us, Contact Us
   terms-and-conditions/    Terms & Conditions
   404.html, robots.txt, sitemap.xml
   assets/                  images and favicon
@@ -15,7 +16,7 @@ Dockerfile                 hashes asset names, pre-compresses, serves on :8080
 ```
 
 Each page carries its own inline CSS, so a page needs one request plus its images.
-Contact links go to support@arcane-fortress.com.
+Contact links lead to the Contact page, which links support@arcane-fortress.com.
 
 ## Preview
 

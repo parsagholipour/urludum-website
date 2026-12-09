@@ -99,17 +99,11 @@ img{display:block;max-width:100%}
 .about .body p:last-child{margin-bottom:0}
 
 /* Contact */
-.contact{display:grid;grid-template-columns:1fr 1fr;gap:40px 8%;align-items:start;border-bottom:1px solid #292a36;background:radial-gradient(ellipse at 12% 12%,rgba(46,110,218,.19),transparent 60%),radial-gradient(ellipse at 95% 95%,rgba(121,80,201,.21),transparent 60%),#11121d}
+.contact{display:flex;justify-content:space-between;align-items:center;gap:30px;border-bottom:1px solid #292a36;background:radial-gradient(ellipse at 12% 12%,rgba(46,110,218,.19),transparent 60%),radial-gradient(ellipse at 95% 95%,rgba(121,80,201,.21),transparent 60%),#11121d}
 .contact .eyebrow{color:#b4b6d8}
 .contact h2{font-size:40px}
-.contact .lead{color:#c7c9d5;margin-bottom:26px}
-.details{display:grid;gap:26px;margin:4px 0 0;border-left:1px solid #343849;padding-left:clamp(24px,4vw,48px)}
-.details dt{font-size:11px;font-weight:700;letter-spacing:.17em;text-transform:uppercase;color:#a7b6d0;margin-bottom:8px}
-.details dd{margin:0;color:#cbd0dc;font-size:17px;line-height:1.7}
-.details address{font-style:normal}
-.details strong{color:#fff;font-weight:650}
-.details a{font-weight:600;color:#80bfff;overflow-wrap:anywhere}
-.details a:hover{text-decoration:underline;text-underline-offset:4px}
+.contact .lead{color:#c7c9d5}
+.contact .btn{white-space:nowrap}
 
 /* Footer */
 .footer{background:#020205;color:#b5b8c4;padding-top:37px;padding-bottom:37px;display:flex;justify-content:space-between;align-items:center;gap:15px;font-size:12px}
@@ -135,8 +129,6 @@ img{display:block;max-width:100%}
   .brands{grid-template-columns:1fr}
   .branddesc{min-height:0}
   .about{grid-template-columns:1fr;gap:14px}
-  .contact{grid-template-columns:1fr;gap:28px}
-  .details{border-left:0;padding-left:0;border-top:1px solid #343849;padding-top:28px}
   .footer{padding-top:32px;padding-bottom:32px}
 }
 @media(max-width:600px){
@@ -152,7 +144,8 @@ img{display:block;max-width:100%}
   .hero p{font-size:15px}
   .section h2{font-size:37px}
   .brandvisual{height:240px}
-  .details dd{font-size:16px}
+  .contact{display:block}
+  .contact .btn{margin-top:12px}
   .footer{flex-direction:column;align-items:start}
 }
 @media(max-width:360px){
@@ -172,8 +165,8 @@ img{display:block;max-width:100%}
   <a href="/" class="logo" aria-label="Urludum, home">URLUDUM<small>BRANDS &amp; COMPANY</small></a>
   <nav class="navitems" aria-label="Site navigation">
     <a href="#brands">Our brands</a>
-    <a href="#about">About us</a>
-    <a class="navcta" href="mailto:support@arcane-fortress.com">Contact</a>
+    <a href="/about/">About us</a>
+    <a class="navcta" href="/contact/">Contact</a>
   </nav>
 </header>
 
@@ -185,7 +178,7 @@ img{display:block;max-width:100%}
     <p>Gaming is about more than what happens at the table. It is the worlds we imagine, the stories we share, and the people we meet along the way. At Urludum, those ideas shape everything we create.</p>
     <div class="btns">
       <a class="btn" href="#brands">Explore our brands</a>
-      <a class="btn dark" href="mailto:support@arcane-fortress.com">Business inquiries</a>
+      <a class="btn dark" href="/contact/">Business inquiries</a>
     </div>
   </div>
   <img class="hero-photo" src="/assets/hero-tabletop-1400.webp" srcset="/assets/hero-tabletop-800.webp 800w, /assets/hero-tabletop-1400.webp 1400w" sizes="(max-width: 850px) 88vw, 700px" width="1400" height="656" alt="Players' hands holding trading cards above colorful gaming playmats and card accessories" fetchpriority="high">
@@ -242,9 +235,8 @@ img{display:block;max-width:100%}
     <h2>Created from a passion for gaming.</h2>
   </div>
   <div class="body">
-    <p>Urludum is an independent, founder-led company dedicated to creating and developing brands within the gaming industry. Our story began with a genuine love for gaming. With our founder having spent 20 years as a trading card game player, we understand firsthand how much these games can mean to the people who play them.</p>
-    <p>To us, gaming has always been about more than the game itself. It is about imagination, friendships, competition, creativity, memories, and the communities we become part of along the way. As players ourselves, we know how personal that connection can be.</p>
-    <p>That passion shapes everything we create. Through innovation, thoughtful design, and attention to detail, we aim to make products that celebrate individuality and enrich the gaming experience. We care about the people who use our products, the artists we collaborate with, and the stores and partners who help bring them to the gaming community.</p>
+    <p>Urludum Corp is a founder-led company born from a lifelong love of gaming. We believe that what people bring to the table can say something about who they are, what inspires them, and the worlds they care about.</p>
+    <p>That belief guides how we create brands, develop products, work with artists and partners, and build lasting connections with gaming communities.</p>
   </div>
 </section>
 
@@ -253,20 +245,15 @@ img{display:block;max-width:100%}
     <div class="eyebrow">Get in touch</div>
     <h2>Let's talk.</h2>
     <p class="lead">We welcome inquiries from distributors, retailers, business partners, lenders, and artists.</p>
-    <a class="btn" href="mailto:support@arcane-fortress.com">Email us ↗</a>
   </div>
-  <dl class="details">
-    <div><dt>Email</dt><dd><a href="mailto:support@arcane-fortress.com">support@arcane-fortress.com</a></dd></div>
-    <div><dt>Phone</dt><dd><a href="tel:+15303808338">+1 (530) 380-8338</a></dd></div>
-    <div><dt>Company &amp; registered address</dt><dd><address><strong>Urludum Corp</strong><br>8 The Green, STE R<br>Dover, Delaware 19901<br>United States</address></dd></div>
-  </dl>
+  <a class="btn" href="/contact/">Contact us ↗</a>
 </section>
 </main>
 
 <footer class="footer pad">
   <strong>URLUDUM</strong>
   <span>© Urludum Corp, a Delaware corporation.</span>
-  <span class="footer-links"><a href="#about">About us</a><a href="mailto:support@arcane-fortress.com">Contact</a><a href="/terms-and-conditions/">Terms &amp; Conditions</a></span>
+  <span class="footer-links"><a href="/about/">About us</a><a href="/contact/">Contact</a><a href="/terms-and-conditions/">Terms &amp; Conditions</a></span>
 </footer>
 </body>
 </html>

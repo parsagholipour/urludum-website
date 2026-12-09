@@ -10,12 +10,6 @@
 :8080 {
 	root * /srv
 
-	# Retired pages: send old links and bookmarks to the matching section.
-	redir /about /#about 301
-	redir /about/ /#about 301
-	redir /contact /#contact 301
-	redir /contact/ /#contact 301
-
 	header {
 		X-Content-Type-Options nosniff
 		Referrer-Policy strict-origin-when-cross-origin
