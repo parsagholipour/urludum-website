@@ -7,11 +7,14 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"regexp"
 	"strconv"
 	"strings"
 	"testing"
 	"time"
 )
+
+var questionRE = regexp.MustCompile(`What is (\w+) (plus|minus) (\d+)\?`)
 
 type apiHarness struct {
 	t    *testing.T

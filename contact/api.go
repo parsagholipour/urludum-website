@@ -3,7 +3,6 @@ package main
 import (
 	"context"
 	"encoding/json"
-	"html/template"
 	"log/slog"
 	"mime"
 	"net/http"
@@ -11,7 +10,6 @@ import (
 )
 
 type server struct {
-	tmpl         *template.Template // the legacy server-rendered page (server.go)
 	captcha      *captcha
 	limiter      *limiter
 	mail         mailer

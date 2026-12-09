@@ -8,7 +8,6 @@ import (
 	"context"
 	crand "crypto/rand"
 	"errors"
-	"html/template"
 	"log/slog"
 	"net/http"
 	"os"
@@ -19,7 +18,6 @@ import (
 
 type config struct {
 	addr         string
-	template     string
 	sendgridURL  string
 	sendgridKey  string
 	mailFrom     string
@@ -37,7 +35,6 @@ func configFromEnv(getenv func(string) string) (config, error) {
 	}
 	c := config{
 		addr:         get("LISTEN_ADDR", ":8080"),
-		template:     get("TEMPLATE", "/templates/contact.html"),
 		sendgridURL:  get("SENDGRID_URL", "https://api.sendgrid.com/v3/mail/send"),
 		sendgridKey:  getenv("SENDGRID_API_KEY"),
 		mailFrom:     getenv("MAIL_FROM"),
@@ -60,12 +57,6 @@ func main() {
 		log.Error("config", "error", err)
 		os.Exit(1)
 	}
-	tmpl, err := template.ParseFiles(cfg.template)
-	if err != nil {
-		log.Error("template", "error", err)
-		os.Exit(1)
-	}
-
 	// Captcha tokens are signed with a key that lives only in this process: a
 	// restart just means a form loaded before it asks a new question.
 	key := make([]byte, 32)
@@ -75,7 +66,6 @@ func main() {
 	}
 
 	s := &server{
-		tmpl:         tmpl,
 		captcha:      newCaptcha(key),
 		limiter:      newLimiter(5, 15*time.Minute),
 		mail:         &sendgrid{url: cfg.sendgridURL, key: cfg.sendgridKey, from: cfg.mailFrom, fromName: cfg.mailFromName, to: cfg.mailTo, client: &http.Client{Timeout: 15 * time.Second}},
@@ -86,7 +76,6 @@ func main() {
 
 	mux := http.NewServeMux()
 	mux.Handle("/api/", s.api())
-	mux.Handle("/contact/", s) // legacy page, until the edge sends /contact/ to the React app
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write([]byte("ok\n")) })
 
 	srv := &http.Server{

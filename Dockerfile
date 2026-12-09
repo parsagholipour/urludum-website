@@ -23,19 +23,10 @@ WORKDIR /src
 COPY contact/ ./
 RUN go vet ./... && go test ./... && go build -trimpath -ldflags='-s -w' -o /out/urludum-contact .
 
-# The server-rendered contact page the API service still serves at /contact/
-# until the edge sends that path to the React app; it gets the hashed favicon.
-FROM public.ecr.aws/docker/library/alpine:3.23 AS legacy
-COPY contact/templates/ /templates/
-COPY --from=web /web/build/client/assets/ /tmp/assets/
-RUN f=$(cd /tmp/assets && ls favicon-*.svg) && sed -i "s#/assets/favicon.svg#/assets/$f#" /templates/contact.html \
- && chmod -R a+rX /templates
-
 FROM public.ecr.aws/docker/library/caddy:2.11.7-alpine@sha256:e70b164da81ef698b3ad19af799ea6086ce6d9e48ed4079eb9fe26f6fbf14ee5
 COPY Caddyfile /etc/caddy/Caddyfile
 COPY --from=web /web/build/csp.caddy /etc/caddy/csp.caddy
 COPY --from=web /web/build/client /srv
-COPY --from=legacy /templates /templates
 COPY --from=contact /out/urludum-contact /usr/local/bin/urludum-contact
 # Caddy's own state goes to /tmp, the only writable path in the cluster.
 ENV XDG_DATA_HOME=/tmp/caddy/data XDG_CONFIG_HOME=/tmp/caddy/config
