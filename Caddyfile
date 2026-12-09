@@ -10,6 +10,9 @@
 :8080 {
 	root * /srv
 
+	# /contact/ is the contact form service; the cluster's edge routes it there.
+	redir /contact /contact/ 308
+
 	header {
 		X-Content-Type-Options nosniff
 		Referrer-Policy strict-origin-when-cross-origin
