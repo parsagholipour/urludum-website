@@ -1,4 +1,7 @@
 *
-!site/
+!web/
 !contact/
 !Caddyfile
+web/node_modules
+web/build
+web/.react-router

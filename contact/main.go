@@ -1,7 +1,7 @@
-// urludum-contact serves the contact page of urludum.com. GET /contact/ shows
-// the form with a fresh captcha question; POST /contact/ checks the submission
-// and emails it through SendGrid. The rest of the site is static (Caddy); the
-// cluster's edge sends /contact/* here.
+// urludum-contact is the contact form API of urludum.com: it hands out captcha
+// questions and emails valid submissions through SendGrid. The site itself is
+// a static React app (web/, served by Caddy); the cluster's edge sends /api/*
+// here.
 package main
 
 import (
@@ -85,7 +85,8 @@ func main() {
 	}
 
 	mux := http.NewServeMux()
-	mux.Handle("/contact/", s)
+	mux.Handle("/api/", s.api())
+	mux.Handle("/contact/", s) // legacy page, until the edge sends /contact/ to the React app
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write([]byte("ok\n")) })
 
 	srv := &http.Server{
