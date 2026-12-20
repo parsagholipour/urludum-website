@@ -46,7 +46,7 @@ main{flex:1;display:flex;flex-direction:column}
 
 /* Home: brands */
 .brands{display:grid;grid-template-columns:1fr 1fr;gap:23px}
-.brandcard{background:#151720;border:1px solid #2c2e3d;overflow:hidden;box-shadow:0 16px 42px #0005;transition:transform .25s ease,border-color .25s ease}
+.brandcard{position:relative;background:#151720;border:1px solid #2c2e3d;overflow:hidden;box-shadow:0 16px 42px #0005;transition:transform .25s ease,border-color .25s ease}
 .brandcard:hover{transform:translateY(-3px);border-color:#4d5269}
 .brandvisual{height:275px;overflow:hidden;background:#1a1227}
 .playmat .brandvisual{background:#101e34}
@@ -58,6 +58,13 @@ main{flex:1;display:flex;flex-direction:column}
 .branddesc p{font-size:14px;color:#c7cad6;line-height:1.6;min-height:68px}
 .brandlink{display:inline-flex;gap:9px;align-items:center;color:#bdaef7;font-weight:700;font-size:13px;margin-top:8px}
 .brandlink:after{content:"↗"}
+/* Stretched link: the brand link's overlay makes the whole card clickable */
+.brandlink:before{content:"";position:absolute;inset:0;z-index:1}
+.brandcard:hover .brandlink{text-decoration:underline;text-underline-offset:3px}
+@supports selector(:has(a)){
+  .brandcard:has(.brandlink:focus-visible){outline:2px solid #80bfff;outline-offset:4px}
+  .brandcard .brandlink:focus-visible{outline:none}
+}
 .playmat .tag{color:#70b9fa}
 .playmat h4{color:#74b7f6}
 .playmat .brandlink{color:#8dc6ff}
